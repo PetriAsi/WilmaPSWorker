@@ -49,7 +49,8 @@ function Send-WPSWAttachment (){
         students = 'opphenk'
       }
 
-      $referer = "$($WPSWSession.config.url)$($basepath)?tid=$card_id&tdb=$($database_ids[$Database])&formid=$form_id"
+      $rolePath = Resolve-WPSWRolePath -Session $WPSWSession -Path $basepath
+      $referer = "$($WPSWSession.config.url)$rolePath?tid=$card_id&tdb=$($database_ids[$Database])&formid=$form_id"
       Write-Debug "generated referer: $referer"
 
       try {
@@ -124,7 +125,7 @@ function Send-WPSWAttachment (){
 
       try {
         Write-Debug "$($WPSWSession.config.url)$basepath"
-        $result = Invoke-WebRequest  -Method Post  -Headers (Get-WPSWRequestHeader -Session $WPSWSession -Headers $Headers)   -Uri "$($WPSWSession.config.url)$basepath"  -ContentType 'multipart/form-data; charset=utf8' -Body $multipartContent -WebSession $WPSWSession.WilmaSession
+        $result = Invoke-WebRequest  -Method Post  -Headers (Get-WPSWRequestHeader -Session $WPSWSession -Headers $Headers)   -Uri "$($WPSWSession.config.url)$rolePath"  -ContentType 'multipart/form-data; charset=utf8' -Body $multipartContent -WebSession $WPSWSession.WilmaSession
 
         #Add $result.content check as almost all requests are returning 200
         try {$content = $result.content | ConvertFrom-Json

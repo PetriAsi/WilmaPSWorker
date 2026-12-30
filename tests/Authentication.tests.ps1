@@ -13,6 +13,121 @@ Describe 'Token authentication' {
         $jwt.iss | Should -Be 'https://auth.example/?>>'
       }
     }
+
+    Describe 'Wilma session roles' {
+      Context 'Role names and URLs' {
+        It 'Creates an active role from top-level data when Roles is empty' {
+          InModuleScope WilmaPSWorker {
+            $reply = [pscustomobject]@{
+              LoginResult = 'OK'
+              Roles = @()
+              Name = 'Aino Opettaja'
+              Type = 1
+              PrimusId = 2
+              FormKey = 'teacher:2:key'
+            }
+
+            $roles = @(ConvertTo-WPSWRoles -Reply $reply)
+
+            $roles.Count | Should -Be 1
+            $roles[0].Name | Should -Be 'Aino Opettaja'
+            $roles[0].TypeName | Should -Be 'Opettaja'
+            $roles[0].FormKey | Should -Be 'teacher:2:key'
+            $roles[0].IsActive | Should -BeTrue
+          }
+        }
+
+        It 'Creates no role when neither Roles nor top-level role data is present' {
+          InModuleScope WilmaPSWorker {
+            $reply = [pscustomobject]@{ LoginResult = 'OK'; Roles = @() }
+            @(ConvertTo-WPSWRoles -Reply $reply).Count | Should -Be 0
+          }
+        }
+
+        It 'Maps Wilma role types to names' {
+          InModuleScope WilmaPSWorker {
+            ConvertTo-WPSWRoleTypeName -Type 1 | Should -Be 'Opettaja'
+            ConvertTo-WPSWRoleTypeName -Type 4 | Should -Be 'Huoltaja'
+            ConvertTo-WPSWRoleTypeName -Type 7 | Should -Be 'Wilma-tunnus'
+          }
+        }
+
+        It 'Prefixes role-specific API paths with the active slug' {
+          InModuleScope WilmaPSWorker {
+            $session = @{
+              ActiveRole = @{ Slug = '/!0186' }
+            }
+            Resolve-WPSWRolePath -Session $session -Path '/messages/index_json' |
+              Should -Be '/!0186/messages/index_json'
+            Resolve-WPSWRolePath -Session $session -Path '/!0186/messages/index_json' |
+              Should -Be '/!0186/messages/index_json'
+            Resolve-WPSWRolePath -Session @{ ActiveRole = @{ Slug = $null } } -Path '/messages/index_json' |
+              Should -Be '/messages/index_json'
+          }
+        }
+      }
+
+      Context 'Set-WPSWRole' {
+        It 'Switches by slug and updates the active form key' {
+          InModuleScope WilmaPSWorker {
+            $teacher = [pscustomobject]@{
+              Name = 'Opettaja'; Type = 1; TypeName = 'Opettaja'; PrimusId = 86
+              Slug = '/!0186'; FormKey = 'teacher:86:key'; IsActive = $false
+            }
+            $guardian = [pscustomobject]@{
+              Name = 'Huoltaja'; Type = 4; TypeName = 'Huoltaja'; PrimusId = 2498
+              Slug = '/!044486'; FormKey = 'guardian:2498:key'; IsActive = $true
+            }
+            $session = @{
+              Auth = @{ Mode = 'Cookie' }
+              WilmaSession = @{}
+              config = @{ url = 'https://wilma.example' }
+              Result = @{ FormKey = $guardian.FormKey }
+              Roles = @($teacher, $guardian)
+              ActiveRole = $guardian
+            }
+
+            Mock Get-WPSWCurrentSession { $session }
+            Mock Invoke-RestMethod {
+              @{
+                FormKey = 'teacher:86:new-key'
+                Name = 'Opettaja'
+                Type = 1
+                PrimusId = 86
+                Slug = '/!0186'
+              }
+            }
+
+            $role = Set-WPSWRole -Role '/!0186'
+
+            $role.IsActive | Should -BeTrue
+            $guardian.IsActive | Should -BeFalse
+            $session.Result.FormKey | Should -Be 'teacher:86:new-key'
+            $session.ActiveRole.Slug | Should -Be '/!0186'
+            Should -Invoke Invoke-RestMethod -Times 1 -ParameterFilter {
+              $Uri -eq 'https://wilma.example/!0186/index_json'
+            }
+          }
+        }
+
+        It 'Rejects an unknown role' {
+          InModuleScope WilmaPSWorker {
+            $role = [pscustomobject]@{
+              Name = 'Opettaja'; Type = 1; TypeName = 'Opettaja'; PrimusId = 86
+              Slug = '/!0186'; FormKey = 'teacher:86:key'; IsActive = $true
+            }
+            $session = @{
+              Result = @{}
+              Roles = @($role)
+              ActiveRole = $role
+            }
+            Mock Get-WPSWCurrentSession { $session }
+
+            { Set-WPSWRole -Role 'Tuntematon' } | Should -Throw '*ei loydy*'
+          }
+        }
+      }
+    }
   }
 
   Context 'Get-WPSWRequestHeader' {

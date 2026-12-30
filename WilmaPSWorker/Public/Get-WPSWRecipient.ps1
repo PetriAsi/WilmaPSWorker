@@ -50,8 +50,9 @@ function Get-WPSWRecipient (){
 
     process{
       try{
-        Write-Debug "$($WPSWSession.config.url)$($basepath)"
-        $result = Invoke-WebRequest -Method Get -Uri "$($WPSWSession.config.url)$($basepath)" -Headers (Get-WPSWRequestHeader -Session $WPSWSession) -WebSession $WPSWSession.WilmaSession
+        $rolePath = Resolve-WPSWRolePath -Session $WPSWSession -Path $basepath
+        Write-Debug "$($WPSWSession.config.url)$($rolePath)"
+        $result = Invoke-WebRequest -Method Get -Uri "$($WPSWSession.config.url)$($rolePath)" -Headers (Get-WPSWRequestHeader -Session $WPSWSession) -WebSession $WPSWSession.WilmaSession
         if($result.Statuscode -eq 200) {
           $result.Content
         } else {

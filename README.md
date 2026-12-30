@@ -52,6 +52,17 @@ After you have setup the site, use just connect-wpswsite inside your scripts.
 Connect-WPSWSite
 ```
 
+### Wilma roles
+
+When a login returns multiple roles, the first role is activated automatically. The login command announces the active role and the available roles.
+
+```powershell
+Get-WPSWRole
+Set-WPSWRole -Role '/!0186'
+Set-WPSWRole -Role 'Opettaja'
+Set-WPSWRole -Role 86
+```
+
 ### Search for message recipient
 
 ```powershell

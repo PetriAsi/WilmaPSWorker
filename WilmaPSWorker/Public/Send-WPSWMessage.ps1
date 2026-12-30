@@ -162,7 +162,8 @@ function Send-WPSWMessage (){
         $basepath = "/messages/collatedreply/$Reply_id"
       }
       try {
-        $requesturl = "$($WPSWSession.config.url)$basepath"
+        $rolePath = Resolve-WPSWRolePath -Session $WPSWSession -Path $basepath
+        $requesturl = "$($WPSWSession.config.url)$rolePath"
         Write-Debug $requesturl
         $result = Invoke-RestMethod -Headers (Get-WPSWRequestHeader -Session $WPSWSession -Headers $Headers) -SkipHttpErrorCheck -Method Post  -MaximumRedirection 0 -ResponseHeadersVariable ResponseHeader -Form $Body  -Uri $requesturl  -WebSession $WPSWSession.WilmaSession
 

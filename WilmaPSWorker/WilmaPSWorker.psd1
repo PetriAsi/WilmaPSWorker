@@ -75,6 +75,8 @@ FunctionsToExport = @(
    'Set-WPSWSite',
    'Connect-WPSWSession',
    'Get-WPSWCurrentSession',
+   'Get-WPSWRole',
+   'Set-WPSWRole',
    'Get-WPSWStudentPhoto',
    'Get-WPSWMessage',
    'Get-WPSWGroup',
