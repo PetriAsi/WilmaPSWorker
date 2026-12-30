@@ -46,7 +46,7 @@ function Get-WPSWMessage (){
 
     }
     process {
-      write-verbose "Get-WPSWMessage - Session : $WPSWSession"
+      Write-Debug "Get-WPSWMessage - Session : $WPSWSession"
 
       try {
 
@@ -57,7 +57,7 @@ function Get-WPSWMessage (){
         }
 
         $targeturl = "$($WPSWSession.config.url)$baseslug"
-        Write-Verbose "Targeturl: $targeturl"
+        Write-Debug "Targeturl: $targeturl"
         $result = Invoke-WebRequest -Method Get -Uri $targeturl -Headers (Get-WPSWRequestHeader -Session $WPSWSession) -WebSession $WPSWSession.WilmaSession
         if($result.Statuscode -eq 200) {
           $result.Content
