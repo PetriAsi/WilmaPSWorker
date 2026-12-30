@@ -12,7 +12,7 @@
 RootModule = 'WilmaPSWorker.psm1'
 
 # Version number of this module.
-ModuleVersion = '0.4'
+ModuleVersion = '0.6'
 
 # Supported PSEditions
 # CompatiblePSEditions = @()
@@ -75,6 +75,7 @@ FunctionsToExport = @(
    'Set-WPSWSite',
    'Connect-WPSWSession',
    'Get-WPSWCurrentSession',
+   'Get-WPSWSchedule',
    'Get-WPSWRole',
    'Set-WPSWRole',
    'Get-WPSWStudentPhoto',

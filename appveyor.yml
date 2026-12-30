@@ -14,7 +14,7 @@ environment:
   PSGalleryAPIKey:
     secure: U6W0FDV2Y45DUzQ40k+Xgcp6JpgF9XIrBQSSBHo7rQgYMXzkZmAxov8iTuG50nSS
 
-version: 0.4.{build}
+version: 0.6.{build}
 
 # Don't rebuild when I tag a release on GitHub
 skip_tags: true
