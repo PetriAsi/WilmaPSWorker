@@ -56,7 +56,8 @@ function Get-WPSWMessage (){
           $baseslug = $urimap[$Folder]
         }
 
-        $targeturl = "$($WPSWSession.config.url)$baseslug"
+        $rolePath = Resolve-WPSWRolePath -Session $WPSWSession -Path $baseslug
+        $targeturl = "$($WPSWSession.config.url)$rolePath"
         Write-Debug "Targeturl: $targeturl"
         $result = Invoke-WebRequest -Method Get -Uri $targeturl -Headers (Get-WPSWRequestHeader -Session $WPSWSession) -WebSession $WPSWSession.WilmaSession
         if($result.Statuscode -eq 200) {

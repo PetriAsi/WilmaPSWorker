@@ -65,7 +65,8 @@ function Get-WPSWPrintout (){
   }
   process{
     try {
-      $url = "$($WPSWSession.config.url)$basepath$($print_id).pdf?$(if($bid -ne 'skip'){"bid=$bid&"})$entid=$card_id"
+      $rolePath = Resolve-WPSWRolePath -Session $WPSWSession -Path "$basepath$($print_id).pdf?$(if($bid -ne 'skip'){"bid=$bid&"})$entid=$card_id"
+      $url = "$($WPSWSession.config.url)$rolePath"
       Write-Debug "$url $($OutFile)"
       $result = Invoke-RestMethod -Method Get -Uri $url -Headers (Get-WPSWRequestHeader -Session $WPSWSession) -WebSession ($WPSWSession.WilmaSession) -OutFile $OutFile
 

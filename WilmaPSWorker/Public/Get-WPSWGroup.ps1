@@ -13,6 +13,7 @@ function Get-WPSWGroup (){
     )
     $WPSWSession = Get-WPSWCurrentSession
     $target = '/groups/index_json'
+    $target = Resolve-WPSWRolePath -Session $WPSWSession -Path $target
     try {
       Write-Debug "$($WPSWSession.config.url)$($target) $($OutFile)"
       $result = Invoke-WebRequest -Method Get -Uri "$($WPSWSession.config.url)$($target)" -Headers (Get-WPSWRequestHeader -Session $WPSWSession) -WebSession $WPSWSession.WilmaSession

@@ -20,8 +20,9 @@ function Get-WPSWStudentPhoto (){
     )
     $WPSWSession = Get-WPSWCurrentSession
     try {
-      Write-Debug "$($WPSWSession.config.url)/profiles/photo/student/$($student_id) $($OutFile)"
-      Invoke-WebRequest -Method Get -Uri "$($WPSWSession.config.url)/profiles/photo/student/$($student_id)" -Headers (Get-WPSWRequestHeader -Session $WPSWSession) -WebSession $WPSWSession.WilmaSession -OutFile $OutFile
+      $rolePath = Resolve-WPSWRolePath -Session $WPSWSession -Path "/profiles/photo/student/$student_id"
+      Write-Debug "$($WPSWSession.config.url)$rolePath $($OutFile)"
+      Invoke-WebRequest -Method Get -Uri "$($WPSWSession.config.url)$rolePath" -Headers (Get-WPSWRequestHeader -Session $WPSWSession) -WebSession $WPSWSession.WilmaSession -OutFile $OutFile
     }
     catch{
       Write-Error "Could get student photo for id $student_id."
