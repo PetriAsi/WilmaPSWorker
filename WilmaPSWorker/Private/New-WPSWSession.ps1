@@ -9,7 +9,13 @@ function New-WPSWSession (){
       $site = 'DEFAULT'
     )
     begin {
+      try {
     $config = Get-WPSWConfig -site $site
+      }
+      catch {
+        $ErrorMessage = $_.Exception.Message
+        throw{"New-WPSWSession cannot get configuration for site $site: $ErrorMessage"}
+    }
 
     Write-Verbose "Starting Get-WPSWSession"
     Write-Debug "Config: $config"

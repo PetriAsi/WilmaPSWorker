@@ -12,7 +12,7 @@ function Get-WPSWConfig(){
     )
 
     Write-Verbose "Get-WPSWConfig"
-    Write-Debug "Site : $server all: $all"
+    Write-Debug "Site : $site all: $all"
     $config = Import-Configuration
 
     Write-Verbose "Got config"
@@ -20,15 +20,16 @@ function Get-WPSWConfig(){
 
     if(! $all){
         if($config.sites.Keys.Count -eq 1){
-            Write-Verbose "just one site, return it"
+            Write-Debug "just one site, return it"
             $config.sites[$config.sites.Keys[0]]
         } else {
             if($site -eq 'DEFAULT'){
                 $site = $config.default
-                Write-Verbose "selected DEFAULT server: $server"
+                Write-Debug "selected DEFAULT site: $site"
             }
-            if($config.sites.ContainsKey($server)) {
-                $config.sites[$site]
+            if($config.sites.ContainsKey($site)) {
+                Write-Debug "Found site $site, returning configuration"
+                return $config.sites[$site]
             } else {
                 Throw "Site $site not found"
             }
@@ -36,6 +37,7 @@ function Get-WPSWConfig(){
         }
 
     } else {
+        Write-Debug "Returning full configuration"
         return $config
     }
 }

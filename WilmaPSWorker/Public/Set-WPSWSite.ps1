@@ -9,7 +9,7 @@ Set-WPSWSite -site MyWilma -wilma_cred (get-Credential -message "Wilma credentia
 
 Changes wilma credentials
 .EXAMPLE
-Set-WPSWSite -site MyWilma -pq_host primus.server.fi -pq_port 1222 -pq_cred (get-credential -Message "Primus credentials") -pq_exe "c:\Primusquery\primusquery.exe"
+Set-WPSWSite -site MyOrgWilma -pq_host org.primus.inschool.fi -pq_port 1222 -pq_cred (get-credential -Message "Primus credentials") -pq_exe "c:\Primusquery\primusquery.exe"
 
 Adds or updates primusquery setting on specific site
 #>function Set-WPSWSite(){
@@ -80,7 +80,7 @@ Adds or updates primusquery setting on specific site
 
             if ($DefaultSite) { $config['default'] = $site}
             If ($PSCmdlet.ShouldProcess("ShouldProcess?")) {
-                Export-Configuration -Scope User $config
+                Export-Configuration -Scope User $config -
             }
             $config
 
