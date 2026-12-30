@@ -21,6 +21,11 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 - Replaced the incorrect message implementation in `Get-WPSWSchedule` with a complete schedule implementation.
 - Updated build and module versions to `0.6`.
 
+### Fixed
+
+- Keep role announcements out of normal script output; use `Connect-WPSWSession -Verbose` to display them.
+- Return only the session object from session creation when a role is activated.
+
 ## [0.5] - 2026-12-30
 
 ### Added

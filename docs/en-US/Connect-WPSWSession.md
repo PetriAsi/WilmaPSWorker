@@ -18,6 +18,8 @@ Connect-WPSWSession [[-site] <String>] [<CommonParameters>]
 
 ## DESCRIPTION
 Connect to wilma site, establish websession and selects primusquery credentials to use.
+When multiple roles are available, use `-Verbose` to display the active role and
+the available roles. Use `Get-WPSWRole` to list roles at any time.
 
 ## EXAMPLES
 

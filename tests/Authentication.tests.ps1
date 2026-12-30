@@ -130,6 +130,73 @@ Describe 'Token authentication' {
     }
   }
 
+  Context 'Session creation output' {
+    BeforeEach {
+      InModuleScope WilmaPSWorker {
+        $script:WilmaSession = [Microsoft.PowerShell.Commands.WebRequestSession]::new()
+        $script:LoginHeaders = @{}
+        $script:loginReply = @{
+          LoginResult = 'OK'
+          FormKey = 'account-key'
+          Roles = @(
+            @{ Name = 'Account'; Type = 7; PrimusId = 1; FormKey = 'account-key' }
+            @{ Name = 'Teacher'; Type = 1; PrimusId = 2; Slug = '/!012'; FormKey = 'teacher-key' }
+          )
+        }
+        Mock Get-WPSWConfig {
+          @{
+            url = 'https://wilma.example'
+            apikey = 'key'
+            cred = [pscredential]::new('user', (ConvertTo-SecureString 'password' -AsPlainText -Force))
+          }
+        }
+        Mock Get-SHA1StringHash { 'hash' }
+        Mock Invoke-RestMethod {
+          if ($Method -eq 'Post') { $script:loginReply }
+          else { @{ SessionID = 'session' } }
+        }
+      }
+    }
+
+    It 'returns only a session and writes no information message by default' {
+      InModuleScope WilmaPSWorker {
+        $output = @(New-WPSWSession 6>&1)
+
+        $output.Count | Should -Be 1
+        $output[0] | Should -BeOfType [hashtable]
+        $output[0].ActiveRole.Name | Should -Be 'Account'
+        $output[0].Roles.Count | Should -Be 2
+      }
+    }
+
+    It 'makes the role announcement available through the verbose stream' {
+      InModuleScope WilmaPSWorker {
+        $output = @(Connect-WPSWSession -Verbose 4>&1)
+
+        @($output | Where-Object { $_ -isnot [System.Management.Automation.VerboseRecord] }).Count | Should -Be 0
+        @($output | Where-Object { $_ -is [System.Management.Automation.VerboseRecord] -and $_.Message -match 'Account.*Teacher' }).Count | Should -Be 1
+        $session = Get-WPSWCurrentSession
+        $session | Should -BeOfType [hashtable]
+        $session.ActiveRole.Name | Should -Be 'Account'
+        @(Get-WPSWRole).Count | Should -Be 2
+      }
+    }
+
+    It 'returns only the session for a legacy login with an empty Roles array' {
+      InModuleScope WilmaPSWorker {
+        $script:loginReply = @{
+          LoginResult = 'OK'; Roles = @(); Name = 'Teacher'; Type = 1
+          PrimusId = 2; FormKey = 'teacher-key'
+        }
+        $output = @(New-WPSWSession 6>&1)
+
+        $output.Count | Should -Be 1
+        $output[0] | Should -BeOfType [hashtable]
+        $output[0].ActiveRole.Name | Should -Be 'Teacher'
+      }
+    }
+  }
+
   Context 'Get-WPSWRequestHeader' {
     It 'Returns given headers for cookie sessions' {
       InModuleScope WilmaPSWorker {
