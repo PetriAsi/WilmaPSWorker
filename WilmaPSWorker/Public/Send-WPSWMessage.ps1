@@ -112,7 +112,7 @@ function Send-WPSWMessage (){
     )
 
     begin{
-      Write-Verbose "Send-WPSWMessage begin"
+      Write-Debug "Send-WPSWMessage begin"
       $WPSWSession = Get-WPSWCurrentSession
       $basepath = "/messages/compose"
 
@@ -124,7 +124,7 @@ function Send-WPSWMessage (){
     }
 
     process {
-      Write-Verbose "Send-WPSWMessage process"
+      Write-Debug "Send-WPSWMessage process"
 
       $Body= @{
         formkey = $WPSWSession.Result.FormKey
@@ -163,7 +163,7 @@ function Send-WPSWMessage (){
       }
       try {
         $requesturl = "$($WPSWSession.config.url)$basepath"
-        Write-Verbose $requesturl
+        Write-Debug $requesturl
         $result = Invoke-RestMethod -Headers (Get-WPSWRequestHeader -Session $WPSWSession -Headers $Headers) -SkipHttpErrorCheck -Method Post  -MaximumRedirection 0 -ResponseHeadersVariable ResponseHeader -Form $Body  -Uri $requesturl  -WebSession $WPSWSession.WilmaSession
 
         #'/messages/compose' unsuccefull sending

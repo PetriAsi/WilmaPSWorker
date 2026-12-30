@@ -28,7 +28,7 @@ function Get-WPSWMessage (){
       $Folder
     )
     begin{
-      Write-Verbose "Get-WPSWMessage - Begin"
+      Write-Debug "Get-WPSWMessage - Begin"
       try {
         $WPSWSession = Get-WPSWCurrentSession
       } catch {

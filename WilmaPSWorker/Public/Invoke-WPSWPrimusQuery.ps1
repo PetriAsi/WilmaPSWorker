@@ -70,7 +70,7 @@ function Invoke-WPSWPrimusQuery  {
   )
   begin {
     $config = Get-WPSWConfig -site $site
-    Write-Verbose "Invoke-WPSWPrimusquery - config $($config | ConvertTo-Json)"
+    Write-Debug "Invoke-WPSWPrimusquery - config $($config | ConvertTo-Json)"
 
     if ($null -ne $config.pq_cred) {
       $pwdfile = Get-CredFile $config.pq_cred

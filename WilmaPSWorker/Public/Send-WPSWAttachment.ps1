@@ -34,7 +34,7 @@ function Send-WPSWAttachment (){
 
     )
     begin{
-      Write-Verbose "Send-WPSWAttachment begin"
+      Write-Debug "Send-WPSWAttachment begin"
       $WPSWSession = Get-WPSWCurrentSession
       $basepath = "/attachments/upload"
 
@@ -59,7 +59,7 @@ function Send-WPSWAttachment (){
         throw "Send-WPSWAttachment : Cannot find file $file"
       }
 
-      Write-Verbose "Send-WPSWAttachment compose multipart content"
+      Write-Debug "Send-WPSWAttachment compose multipart content"
 
       $multipartContent = [System.Net.Http.MultipartFormDataContent]::new()
 
@@ -116,14 +116,14 @@ function Send-WPSWAttachment (){
         accept = "application/json, text/javascript, */*; q=0.01"
       }
 
-      Write-Verbose $multipartContent.Headers
+      Write-Debug $multipartContent.Headers
     }
 
     process {
-      Write-Verbose "Send-WPSWAttachment process"
+      Write-Debug "Send-WPSWAttachment process"
 
       try {
-        Write-Verbose "$($WPSWSession.config.url)$basepath"
+        Write-Debug "$($WPSWSession.config.url)$basepath"
         $result = Invoke-WebRequest  -Method Post  -Headers (Get-WPSWRequestHeader -Session $WPSWSession -Headers $Headers)   -Uri "$($WPSWSession.config.url)$basepath"  -ContentType 'multipart/form-data; charset=utf8' -Body $multipartContent -WebSession $WPSWSession.WilmaSession
 
         #Add $result.content check as almost all requests are returning 200

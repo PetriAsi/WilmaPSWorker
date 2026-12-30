@@ -11,7 +11,7 @@ function Get-WPSWCurrentSession (){
     param()
     begin {
       try {
-        Write-Verbose "Get-WPSWCurrentSession -Begin"
+        Write-Debug "Get-WPSWCurrentSession -Begin"
         $WPSWSession = Get-Variable -Name '_WPSWSession' -Scope Script
       }
       Catch {
