@@ -14,7 +14,7 @@ function New-WPSWSession (){
       }
       catch {
         $ErrorMessage = $_.Exception.Message
-        throw{"New-WPSWSession cannot get configuration for site $site: $ErrorMessage"}
+        throw{"New-WPSWSession cannot get configuration for site ${site}: $ErrorMessage"}
     }
 
     Write-Verbose "Starting Get-WPSWSession"
