@@ -98,11 +98,11 @@ function New-WPSWSession (){
 
         if ($roles.Count -gt 0) {
           $defaultRole = $roles[0]
-          Set-WPSWActiveRole -Session $session -Role $defaultRole
+          $null = Set-WPSWActiveRole -Session $session -Role $defaultRole
         }
 
         if ($roles.Count -gt 1) {
-          Write-Host "Wilma-istunnon oletusrooli: $($session.ActiveRole.Name) ($($session.ActiveRole.TypeName)). Saatavilla olevat roolit: $(($roles | ForEach-Object { $_.Name }) -join ', '). Vaihda roolia: Set-WPSWRole"
+          Write-Verbose "Wilma-istunnon oletusrooli: $($session.ActiveRole.Name) ($($session.ActiveRole.TypeName)). Saatavilla olevat roolit: $(($roles | ForEach-Object { $_.Name }) -join ', '). Vaihda roolia: Set-WPSWRole"
         }
 
         $session

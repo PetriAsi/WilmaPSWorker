@@ -54,7 +54,8 @@ Connect-WPSWSite
 
 ### Wilma roles
 
-When a login returns multiple roles, the first role is activated automatically. The login command announces the active role and the available roles.
+When a login returns multiple roles, the first role is activated automatically.
+Use `Connect-WPSWSession -Verbose` to display the active role and available roles.
 
 ```powershell
 Get-WPSWRole
