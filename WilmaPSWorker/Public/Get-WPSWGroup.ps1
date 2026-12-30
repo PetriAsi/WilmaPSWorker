@@ -14,7 +14,7 @@ function Get-WPSWGroup (){
     $WPSWSession = Get-WPSWCurrentSession
     $target = '/groups/index_json'
     try {
-      Write-Verbose "$($WPSWSession.config.url)$($target) $($OutFile)"
+      Write-Debug "$($WPSWSession.config.url)$($target) $($OutFile)"
       $result = Invoke-WebRequest -Method Get -Uri "$($WPSWSession.config.url)$($target)" -Headers (Get-WPSWRequestHeader -Session $WPSWSession) -WebSession $WPSWSession.WilmaSession
       if($result.Statuscode -eq 200) {
         $result.Content

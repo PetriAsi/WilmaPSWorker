@@ -18,13 +18,13 @@ Connects to named site
 function Connect-WPSWSession (){
     [CmdletBinding()]
     param(
-      #Server name, set with New-WPSWSite and Set-WPSWSite
+      #Site name, set with New-WPSWSite and Set-WPSWSite
       [string]
       $site = 'DEFAULT'
     )
 
     try {
-      Write-Verbose "Calling New-WPSWSession -site $site"
+      Write-Debug "Calling New-WPSWSession -site $site"
       $WPSWSession = New-WPSWSession -site $site
       Write-Debug "Login result: $($WPSWSession.Result.LoginResult)"
       Set-Variable -Name '_WPSWSession' -Value $WPSWSession -Scope Script -Force
